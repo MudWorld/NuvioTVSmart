@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio</string>
+    <string name="app_name">WatchParty</string>
     <string name="tv_channel_continue_watching">Continue Watching</string>
     <string name="type_movie">Film</string>
     <string name="type_movies">Movies</string>
@@ -2430,16 +2430,16 @@
 <string name="custom_server_save_failed">Die Serverkonfiguration konnte nicht gespeichert werden.</string>
 <string name="custom_server_session_clear_failed">Die aktuelle Sitzung konnte nicht sicher beendet werden. Der Server wurde nicht gewechselt.</string>
 <string name="custom_server_restart_failed">Der Server wurde gespeichert, aber die App konnte nicht automatisch neu gestartet werden. Starten Sie sie manuell neu.</string>
-<string name="auth_email_hint">Melden Sie sich direkt mit dem Konto auf Ihrem selbst gehosteten Server an.</string>
-<string name="auth_email_instruction">Geben Sie Ihre E-Mail-Adresse und Ihr Passwort ein, um fortzufahren.</string>
-<string name="auth_email_email_label">E-Mail</string>
+<string name="auth_email_hint">Melde dich mit deinem WatchParty-Konto an, um Profile, Weiterschauen, Merkliste und Quellen auf diesem Fernseher zu synchronisieren.</string>
+<string name="auth_email_instruction">Gib deinen WatchParty-Benutzernamen und dein Passwort ein.</string>
+<string name="auth_email_email_label">Benutzername</string>
 <string name="auth_email_password_label">Passwort</string>
-<string name="auth_email_placeholder">E-Mail-Adresse</string>
+<string name="auth_email_placeholder">Benutzername (z. B. Jordan)</string>
 <string name="auth_password_placeholder">Passwort</string>
 <string name="auth_email_sign_in">Anmelden</string>
 <string name="auth_email_signing_in">Anmeldung läuft…</string>
-<string name="auth_email_required">Geben Sie Ihre E-Mail-Adresse und Ihr Passwort ein.</string>
-<string name="auth_email_invalid_credentials">Die E-Mail-Adresse oder das Passwort ist falsch.</string>
+<string name="auth_email_required">Bitte Benutzername und Passwort eingeben.</string>
+<string name="auth_email_invalid_credentials">Benutzername oder Passwort ist falsch.</string>
 <string name="auth_email_network_error">Der Server konnte nicht erreicht werden. Überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.</string>
 <string name="auth_email_sign_in_failed">Anmeldung fehlgeschlagen: %1$s</string>
 <string name="auth_qr_configure_server">Konfigurieren Sie einen Server zur Erstellung eines QR-Codes</string>

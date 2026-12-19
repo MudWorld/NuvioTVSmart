@@ -113,7 +113,7 @@ export function createAuthQrSignInScreenMethods01() {
               </div>
 
               <div class="qr-copy-block">
-                <h1 class="qr-title">${I18n.t("auth.qr.title")}</h1>
+                <h1 class="qr-title">${this.useEmailLogin && !this.isSignedIn ? I18n.t("account_signin_email_title", {}, { fallback: "WatchParty-Anmeldung" }) : I18n.t("auth.qr.title")}</h1>
                 <p id="qr-description" class="qr-description">${this.getLeftDescription()}</p>
                 ${this.renderConnectedAccountIdentity()}
               </div>
@@ -169,7 +169,7 @@ export function createAuthQrSignInScreenMethods01() {
             <form id="auth-email-form" class="qr-email-form" novalidate>
               <label class="qr-input-label" for="auth-email-input">${escapeHtml(I18n.t("auth.email.emailLabel"))}</label>
               <input id="auth-email-input" class="qr-auth-input focusable" data-action="email-input"
-                     type="email" autocomplete="username" autocapitalize="none" spellcheck="false"
+                     type="text" autocomplete="username" autocapitalize="none" spellcheck="false"
                      dir="ltr"
                      placeholder="${escapeHtml(I18n.t("auth.email.placeholder"))}"
                      value="${escapeHtml(this.email)}" />

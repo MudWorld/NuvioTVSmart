@@ -23,10 +23,10 @@ const requireConfiguredRuntimeEnv = /^(1|true|yes|on)$/i.test(
 );
 const requireFromRoot = createRequire(import.meta.url);
 
-const appName = "Nuvio";
-const defaultTizenPackageId = "NuvioTV001";
-const defaultTizenAppId = "NuvioTV001.NuvioTV";
-const defaultWidgetUri = "https://nuvio.tv";
+const appName = "WatchParty";
+const defaultTizenPackageId = "WatchPrty1";
+const defaultTizenAppId = "WatchPrty1.WatchParty";
+const defaultWidgetUri = "https://sync.mudworld.space";
 const tizenEngineFsServiceRelativePath = "services/tizen/enginefs-service.js";
 const tizenEngineFsRuntimeDirRelativePath = "services/tizen/runtime";
 const tizenPluginServiceRelativePath = "services/tizen/plugin-service.js";
@@ -122,9 +122,9 @@ function buildConfigXml({
   const engineFsService = includeEngineFsService
     ? `  <tizen:service id="${engineFsServiceId}" type="ui" auto-restart="false" on-boot="false">
     <tizen:content src="${tizenEngineFsServiceRelativePath}"/>${serviceMetadata}
-    <tizen:name>Nuvio EngineFS Service</tizen:name>
+    <tizen:name>WatchParty EngineFS Service</tizen:name>
     <tizen:icon src="icon.png"/>
-    <tizen:description>Local torrent streaming service for Nuvio Tizen playback</tizen:description>
+    <tizen:description>Local torrent streaming service for WatchParty Tizen playback</tizen:description>
     <tizen:category name="http://tizen.org/category/service"/>
   </tizen:service>
 `
@@ -132,9 +132,9 @@ function buildConfigXml({
   const pluginService = includePluginService
     ? `  <tizen:service id="${pluginServiceId}" type="ui" auto-restart="false" on-boot="false">
     <tizen:content src="${tizenPluginServiceRelativePath}"/>
-    <tizen:name>Nuvio Plugin Network Service</tizen:name>
+    <tizen:name>WatchParty Plugin Network Service</tizen:name>
     <tizen:icon src="icon.png"/>
-    <tizen:description>Bounded network service for Nuvio JavaScript plugins</tizen:description>
+    <tizen:description>Bounded network service for WatchParty JavaScript plugins</tizen:description>
     <tizen:category name="http://tizen.org/category/service"/>
   </tizen:service>
 `
@@ -143,7 +143,7 @@ function buildConfigXml({
 <widget xmlns:tizen="http://tizen.org/ns/widgets" xmlns="http://www.w3.org/ns/widgets" id="${defaultWidgetUri}" version="${version}" viewmodes="maximized">
   <access origin="*" subdomains="true"/>
   <tizen:application id="${appId}" package="${packageId}" required_version="${compatibilityPolicy.tizenInstallMinimumVersion}"/>
-  <author href="${defaultWidgetUri}">Nuvio</author>
+  <author href="${defaultWidgetUri}">WatchParty</author>
   <content src="index.html"/>
   <feature name="http://tizen.org/feature/screen.size.all"/>
 ${serviceFeature}  <icon src="icon.png"/>
@@ -1104,12 +1104,15 @@ async function packageTizen() {
   const { version: rawVersion } = await readAppMetadata();
   const version = normalizeVersion(rawVersion);
   await stagePackage({ ...options, version });
+  let selfUpdateManifest = null;
   if (!options.storeBuild) {
-    await writeSelfUpdateManifest(stagingDir, version);
+    selfUpdateManifest = await writeSelfUpdateManifest(stagingDir, version);
   }
 
   await mkdir(options.outDir, { recursive: true });
   const outputPath = path.join(options.outDir, `${options.packageId}_${version}.wgt`);
+  const releaseWgtPath = path.join(options.outDir, `WatchParty-Tizen-${version}.wgt`);
+  const releaseManifestPath = `${releaseWgtPath}.json`;
   await rm(outputPath, { force: true });
 
   if (options.storeBuild) {
@@ -1132,6 +1135,10 @@ async function packageTizen() {
       requireEngineFsService: options.includeEngineFsService,
       requirePluginService: options.includePluginService
     });
+    await cp(outputPath, releaseWgtPath);
+    if (selfUpdateManifest) {
+      await writeFile(releaseManifestPath, JSON.stringify(selfUpdateManifest), "utf8");
+    }
   }
 
   console.log(`Tizen WGT created: ${outputPath}`);

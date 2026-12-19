@@ -9,8 +9,10 @@ import { withRequestTimeout } from "../../core/network/requestTimeout.js";
 const CACHE_TTL_MS = 30 * 60 * 1000;
 const CACHE_LIMIT = 200;
 const APP_VERSION = "1.0.0";
+const ARM_API_URL = "https://arm.haglund.dev/api/v2/ids";
 
 const idsCache = new Map();
+const armCache = new Map();
 const detailsCache = new Map();
 const seasonsCache = new Map();
 const episodesCache = new Map();
@@ -146,10 +148,62 @@ function idsFromDetails(details) {
   };
 }
 
+function parseArmEntry(entry) {
+  if (!entry || typeof entry !== "object") {
+    return null;
+  }
+  const pick = (key) => {
+    const value = entry[key];
+    if (value == null) return null;
+    const text = String(value).trim();
+    return /^\d+$/.test(text) ? text : null;
+  };
+  const mal = pick("myanimelist") || pick("mal");
+  const anilist = pick("anilist");
+  const kitsu = pick("kitsu");
+  const imdb = /^tt\d+$/i.test(String(entry.imdb || "").trim()) ? String(entry.imdb).trim() : null;
+  if (!mal && !anilist && !kitsu) {
+    return null;
+  }
+  return { simklId: null, mal, anilist, kitsu, imdb };
+}
+
+async function resolveViaArm(source, id, season = null) {
+  const normalizedSource =
+    source === "mal"
+      ? "myanimelist"
+      : String(source || "")
+          .trim()
+          .toLowerCase();
+  const normalizedId = String(id || "").trim();
+  if (!normalizedSource || !normalizedId) {
+    return null;
+  }
+  const cacheKey = `${normalizedSource}:${normalizedId}:${season || 1}`;
+  const cached = cacheGet(armCache, cacheKey);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const payload = await fetchJson(
+    `${ARM_API_URL}?source=${encodeURIComponent(normalizedSource)}&id=${encodeURIComponent(normalizedId)}`
+  );
+  const entries = Array.isArray(payload)
+    ? payload
+    : payload && typeof payload === "object"
+      ? [payload]
+      : [];
+  const parsedList = entries.map(parseArmEntry).filter(Boolean);
+  const seasonIndex =
+    Number.isFinite(Number(season)) && Number(season) > 1 ? Number(season) - 1 : 0;
+  const resolved = parsedList[seasonIndex] || parsedList[0] || null;
+  cacheSet(armCache, cacheKey, resolved);
+  return resolved;
+}
+
 export const animeIdResolver = {
   /**
    * Anime IDs for the show, with the Simkl entry matching the requested season when possible.
-   * Returns null for non-anime titles or when nothing could be resolved.
+   * Falls back to the keyless ARM API when SIMKL_CLIENT_ID is unset or Simkl returns nothing.
    */
   async resolveAnimeIds({ imdbId = "", contentId = "", videoId = "", season = null } = {}) {
     const direct = normalizeAnimeId(contentId) || normalizeAnimeId(videoId);
@@ -157,39 +211,58 @@ export const animeIdResolver = {
       ? String(imdbId).trim()
       : "";
 
-    // Direct provider ids are already usable; ask Simkl only to fill the missing ones.
+    // Direct provider ids are already usable; enrich missing MAL/AniList/Kitsu via Simkl or ARM.
     if (direct?.service === "mal" || direct?.service === "anilist" || direct?.service === "kitsu") {
+      const base = {
+        simklId: null,
+        mal: direct.service === "mal" ? direct.id : null,
+        anilist: direct.service === "anilist" ? direct.id : null,
+        kitsu: direct.service === "kitsu" ? direct.id : null,
+        imdb: normalizedImdb || null
+      };
       if (!SIMKL_CLIENT_ID) {
-        return {
-          simklId: null,
-          mal: direct.service === "mal" ? direct.id : null,
-          anilist: direct.service === "anilist" ? direct.id : null,
-          kitsu: direct.service === "kitsu" ? direct.id : null,
-          imdb: normalizedImdb
-        };
+        const arm = await resolveViaArm(direct.service, direct.id, season);
+        return arm
+          ? {
+              simklId: null,
+              mal: base.mal || arm.mal,
+              anilist: base.anilist || arm.anilist,
+              kitsu: base.kitsu || arm.kitsu,
+              imdb: base.imdb || arm.imdb
+            }
+          : base;
       }
       const lookup = { service: direct.service, id: direct.id };
       const found = await simklSearch(lookup);
       if (!found?.simklId || found.type !== "anime") {
-        return {
-          simklId: null,
-          mal: direct.service === "mal" ? direct.id : null,
-          anilist: direct.service === "anilist" ? direct.id : null,
-          kitsu: direct.service === "kitsu" ? direct.id : null,
-          imdb: normalizedImdb
-        };
+        const arm = await resolveViaArm(direct.service, direct.id, season);
+        return arm
+          ? {
+              simklId: null,
+              mal: base.mal || arm.mal,
+              anilist: base.anilist || arm.anilist,
+              kitsu: base.kitsu || arm.kitsu,
+              imdb: base.imdb || arm.imdb
+            }
+          : base;
       }
       return this.resolveSimklEntry(found.simklId, season);
     }
 
-    if (!normalizedImdb || !SIMKL_CLIENT_ID) {
+    if (!normalizedImdb) {
       return null;
     }
-    const found = await simklSearch({ service: "imdb", id: normalizedImdb });
-    if (!found?.simklId || found.type !== "anime") {
-      return null;
+    if (SIMKL_CLIENT_ID) {
+      const found = await simklSearch({ service: "imdb", id: normalizedImdb });
+      if (found?.simklId && found.type === "anime") {
+        const simklResolved = await this.resolveSimklEntry(found.simklId, season);
+        if (simklResolved) {
+          return simklResolved;
+        }
+      }
     }
-    return this.resolveSimklEntry(found.simklId, season);
+    const arm = await resolveViaArm("imdb", normalizedImdb, season);
+    return arm ? { ...arm, imdb: arm.imdb || normalizedImdb } : null;
   },
 
   async resolveSimklEntry(simklId, season = null) {
@@ -251,6 +324,7 @@ export const animeIdResolver = {
 
   clearCache() {
     idsCache.clear();
+    armCache.clear();
     detailsCache.clear();
     seasonsCache.clear();
     episodesCache.clear();

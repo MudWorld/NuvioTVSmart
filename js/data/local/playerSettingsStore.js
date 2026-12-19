@@ -47,9 +47,9 @@ const DEFAULTS = {
   // Legacy Web-only switch. Subtitle startup is controlled by the preferred
   // language ("off" = Android "None") plus useForcedSubtitles.
   subtitlesEnabled: true,
-  subtitleLanguage: "en",
+  subtitleLanguage: "de",
   secondarySubtitleLanguage: "off",
-  preferredAudioLanguage: "system",
+  preferredAudioLanguage: "de",
   secondaryPreferredAudioLanguage: "none",
   trailerAutoplay: true,
   trailerDelaySeconds: 7,
@@ -81,7 +81,7 @@ const DEFAULTS = {
     backgroundColor: "#00000000",
     verticalOffset: SUBTITLE_VERTICAL_OFFSET_DEFAULT,
     verticalOffsetContract: SUBTITLE_VERTICAL_OFFSET_CONTRACT,
-    preferredLanguage: "en",
+    preferredLanguage: "de",
     secondaryPreferredLanguage: "off",
     useForcedSubtitles: true,
     showOnlyPreferredLanguages: false,

@@ -30,7 +30,7 @@ import {
   sameJson
 } from "./partyModels.js";
 
-const DEFAULT_NAME = "Nuvio";
+const DEFAULT_NAME = "WatchParty";
 const COLOR_PATTERN = /^#[0-9A-Fa-f]{6}$/;
 const HEARTBEAT_INTERVAL_MS = 2 * 60 * 1000;
 const PERSIST_DELAY_MS = 1500;
@@ -300,7 +300,7 @@ export function createPartyRepository({
       sharing: false,
       inviteLink: isCustomServer()
         ? `nuvio://party/${info.code}`
-        : `https://nuvio.tv/party/${info.code}`
+        : `https://sync.mudworld.space/party/${info.code}`
     };
     return withMedia(party, info.media);
   }
