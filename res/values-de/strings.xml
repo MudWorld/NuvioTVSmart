@@ -2737,7 +2737,7 @@
     <string name="subtitle_style_unavailable_native">Nicht verfügbar mit nativen Untertiteln</string>
     <string name="subtitle_style_preserves_ass">ASS/SSA-Stile bleiben erhalten</string>
     <string name="skip_movie_credits">Abspann überspringen</string>
-    <string name="skip_to_post_credits">Weiter zu den Abspann-Szenen</string>
+    <string name="skip_to_post_credits">Zur Abspannszene</string>
     <string name="library_filter_watched">Gesehen</string>
     <string name="library_watched_filter_all">Alle</string>
     <string name="library_watched_filter_watched">Gesehen</string>

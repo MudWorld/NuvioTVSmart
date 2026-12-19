@@ -1,0 +1,107 @@
+name: Samsung TV Test Build (Tizen)
+
+on:
+  push:
+    branches:
+      - samsungtv
+  workflow_dispatch:
+
+jobs:
+  build-tizen-test-artifact:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out samsungtv branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Configure optional runtime properties from secret
+        id: env_config
+        env:
+          NUVIO_LOCAL_PROPERTIES: ${{ secrets.NUVIO_LOCAL_PROPERTIES }}
+        run: |
+          if [ -n "${NUVIO_LOCAL_PROPERTIES//[[:space:]]/}" ]; then
+            printf '%s\n' "$NUVIO_LOCAL_PROPERTIES" > local.properties
+            echo "has_local_properties=true" >> "$GITHUB_OUTPUT"
+            echo "NUVIO_REQUIRE_LOCAL_PROPERTIES=1" >> "$GITHUB_ENV"
+          else
+            echo "has_local_properties=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::NUVIO_LOCAL_PROPERTIES secret is empty. Building test WGT with local.example.properties fallback (empty Supabase/TMDB runtime keys)."
+          fi
+
+      - name: Lint source code
+        run: npm run lint
+
+      - name: Build and package unsigned Tizen WGT
+        env:
+          TIZEN_INCLUDE_ENGINEFS_SERVICE: "1"
+          TIZEN_INCLUDE_PLUGIN_SERVICE: "1"
+        run: npm run package:tizen
+
+      - name: Run Skip-Button, CSS, legacy bundle, i18n, Watch Party, and player tests
+        run: |
+          node --test \
+            js/ui/screens/player/skipIntroButtonDesign.test.mjs \
+            js/ui/screens/player/playerTickCleanup.test.mjs \
+            js/i18n/screenStringKeys.test.mjs \
+            scripts/test-watch-party-parity.mjs \
+            scripts/test-watch-party-player.mjs \
+            scripts/test-live-player-controls.mjs \
+            scripts/test-build-focus-within-fallback.mjs \
+            scripts/test-tizen-constrained-css-costs.mjs \
+            scripts/test-legacy-bundles.mjs \
+            scripts/test-legacy-native-builtins.mjs \
+            scripts/test-legacy-custom-property-fallbacks.mjs \
+            scripts/test-css-custom-property-definitions.mjs \
+            scripts/test-flex-gap-fallback-selectors.mjs \
+            scripts/test-grid-gap-aliases.mjs \
+            scripts/test-supports-root-dedupe.mjs
+          node scripts/test-legacy-css-colors.mjs
+
+      - name: Run WatchParty Samsung tests (full when NUVIO_LOCAL_PROPERTIES is set)
+        run: |
+          if [ "${{ steps.env_config.outputs.has_local_properties }}" = "true" ]; then
+            node --test scripts/test-watchparty-samsung.mjs
+          else
+            node --test --test-name-pattern="WatchParty Samsung TV defaults|WatchParty official server|WatchParty updater|animeIdResolver" scripts/test-watchparty-samsung.mjs
+            node --input-type=module -e '
+              import assert from "node:assert/strict";
+              import { readFile } from "node:fs/promises";
+              import JSZip from "jszip";
+              const pkg = JSON.parse(await readFile("package.json", "utf8"));
+              const zip = await JSZip.loadAsync(await readFile(`WatchParty-Tizen-${pkg.version}.wgt`));
+              const configXml = await zip.file("config.xml").async("string");
+              const envJs = await zip.file("nuvio.env.js").async("string");
+              assert.match(configXml, /<name>WatchParty<\/name>/);
+              assert.match(configXml, /id="WatchPrty1\.WatchParty"/);
+              assert.match(configXml, /package="WatchPrty1"/);
+              assert.match(configXml, /id="WatchPrty1\.PluginService"/);
+              assert.match(configXml, /id="WatchPrty1\.EngineFsService"/);
+              assert.match(envJs, /https:\/\/api\.introdb\.app\//);
+              assert.ok(zip.file("update.json"));
+              assert.ok(zip.file("services/tizen/plugin-service.js"));
+              assert.ok(zip.file("services/tizen/enginefs-service.js"));
+              console.log(`Verified WGT structure for WatchParty-Tizen-${pkg.version}.wgt`);
+            '
+            echo "::warning::Skipped packaged nuvio.env.js sync.mudworld.space check because NUVIO_LOCAL_PROPERTIES secret is not configured (CI artifact uses local.example.properties fallback without Supabase/TMDB keys)."
+          fi
+
+      - name: Upload unsigned Tizen WGT test artifact (no release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: WatchParty-Tizen-test-wgt
+          path: |
+            WatchParty-Tizen-*.wgt
+            WatchParty-Tizen-*.wgt.json
+            WatchPrty1_*.wgt
+          retention-days: 14
+          if-no-files-found: error

@@ -2,7 +2,6 @@
 import * as internals from "./playerScreenContext.js";
 import { focusWithoutScroll } from "../../navigation/focusWithoutScroll.js";
 import { segmentCategory } from "../../../core/player/skipIntervalRules.js";
-import { scaleUiPx } from "../../../platform/uiPlane.js";
 
 export function createPlayerScreenMethods08() {
   const { PlayerSettingsStore, findActiveSkipIntervalRule, SKIP_INTRO_COUNTDOWN_MS, clamp, isPlayerDomNodeAttached, getSkipIntervalKey } =
@@ -185,7 +184,8 @@ export function createPlayerScreenMethods08() {
       const fill = button.querySelector(".player-skip-intro-progress-fill");
       const progressNode = button.querySelector(".player-skip-intro-progress");
       if (fill) {
-        fill.style.transform = `scaleX(${clamp(this.skipIntroCountdownProgress, 0, 1)})`;
+        const remainingFraction = clamp(1 - clamp(this.skipIntroCountdownProgress, 0, 1), 0, 1);
+        fill.style.transform = `scaleX(${remainingFraction})`;
       }
       if (progressNode) {
         const progressVisible = !this.controlsVisible && !this.skipIntroAutoHidden && !this.skipIntervalDismissed;
@@ -199,24 +199,38 @@ export function createPlayerScreenMethods08() {
       }
 
       const rootStyle = getComputedStyle(document.documentElement);
-      const focusBackground = rootStyle.getPropertyValue("--player-focus-background").trim() || "#303030";
-      const focusContent = rootStyle.getPropertyValue("--player-text-primary").trim() || "#ffffff";
-      const focusRing = rootStyle.getPropertyValue("--player-focus-ring").trim() || "#ffffff";
+      const secondaryColor = rootStyle.getPropertyValue("--player-secondary").trim();
       const isFocused = document.activeElement === target || target.classList.contains("focused");
-      const background = isFocused ? focusBackground : "rgba(30, 30, 30, 0.85)";
-      const color = isFocused ? focusContent : "#fff";
-      const boxShadow = isFocused ? `0 0 0 ${scaleUiPx(4)}px ${focusRing}` : "none";
+      const background = isFocused ? "rgba(255, 255, 255, 0.98)" : "rgba(28, 28, 32, 0.85)";
+      const color = isFocused ? "#111111" : "#ffffff";
+      const borderColor = isFocused ? "#ffffff" : "rgba(255, 255, 255, 0.22)";
 
-      target.style.setProperty("background", background, "important");
-      target.style.setProperty("background-color", background, "important");
-      target.style.setProperty("color", color, "important");
-      target.style.setProperty("box-shadow", boxShadow, "important");
+      target.style?.setProperty("background", background, "important");
+      target.style?.setProperty("background-color", background, "important");
+      target.style?.setProperty("color", color, "important");
+      target.style?.setProperty("border-color", borderColor, "important");
+      target.style?.setProperty("box-shadow", "none", "important");
 
       const icon = target.querySelector(".player-skip-intro-icon");
       const label = target.querySelector(".player-skip-intro-label");
-      icon?.style.setProperty("color", color, "important");
-      label?.style.setProperty("color", color, "important");
-      label?.style.setProperty("-webkit-text-fill-color", color, "important");
+      icon?.style?.setProperty("color", color, "important");
+      label?.style?.setProperty("color", color, "important");
+      label?.style?.setProperty("-webkit-text-fill-color", color, "important");
+
+      const track = target.querySelector(".player-skip-intro-progress-track");
+      const fill = target.querySelector(".player-skip-intro-progress-fill");
+      track?.style?.setProperty("background", isFocused ? "rgba(17, 17, 17, 0.14)" : "rgba(255, 255, 255, 0.18)", "important");
+      let focusedFill = "rgba(17, 17, 17, 0.72)";
+      if (/^#[0-9a-f]{6}$/i.test(secondaryColor)) {
+        const r = Number.parseInt(secondaryColor.slice(1, 3), 16) / 255;
+        const g = Number.parseInt(secondaryColor.slice(3, 5), 16) / 255;
+        const b = Number.parseInt(secondaryColor.slice(5, 7), 16) / 255;
+        const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        if (luminance <= 0.6) {
+          focusedFill = secondaryColor;
+        }
+      }
+      fill?.style?.setProperty("background", isFocused ? focusedFill : "rgba(255, 255, 255, 0.78)", "important");
     },
     isSkipIntroButtonVisible() {
       const container = this.uiRefs?.skipIntro;

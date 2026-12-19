@@ -144,7 +144,6 @@
 }
 
 .legacy-webos .player-control-label,
-.legacy-webos .player-skip-intro-label,
 .legacy-webos .player-next-episode-pill,
 .legacy-webos .player-next-episode-pill-text {
   font-size: 16px;
@@ -215,44 +214,51 @@
 
 .legacy-webos .player-skip-intro-btn {
   min-width: 0;
-  min-height: 0;
+  height: 76px;
+  min-height: 76px;
   padding: 0;
-  border: none;
+  border: 2px solid rgba(255, 255, 255, 0.22);
   appearance: none;
   -webkit-appearance: none;
-  border-radius: 24px;
-  background: rgba(30, 30, 30, 0.85);
-  color: #fff;
+  border-radius: 20px;
+  background: rgba(28, 28, 32, 0.85);
+  color: #ffffff;
   box-shadow: none;
   position: relative;
   overflow: hidden;
   display: inline-flex;
   flex-direction: column;
   align-items: stretch;
-  justify-content: flex-start;
+  justify-content: center;
+  transform: scale(1);
+  transform-origin: center center;
 }
 
 .legacy-webos .player-skip-intro-content {
   display: inline-flex;
   align-items: center;
   gap: 16px;
-  padding: 24px 36px;
+  padding: 0 28px;
   min-width: 0;
 }
 
 .legacy-webos .player-skip-intro-icon {
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
 }
 
 .legacy-webos .player-skip-intro-label {
-  font-size: 28px;
-  font-weight: 500;
+  font-size: 26px;
+  font-weight: 600;
   line-height: 1;
 }
 
 .legacy-webos .player-skip-intro-progress {
+  left: 16px;
+  right: 16px;
   height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
 }
 
 .legacy-webos .player-skip-intro-progress-track,
@@ -262,14 +268,14 @@
 }
 
 .legacy-webos .player-skip-intro-progress-track {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .legacy-webos .player-skip-intro-progress-fill {
   width: 100%;
-  transform: scaleX(0);
+  transform: scaleX(1);
   transform-origin: left center;
-  background: rgba(30, 30, 30, 0.85);
+  background: rgba(255, 255, 255, 0.78);
   will-change: transform;
 }
 
@@ -277,9 +283,31 @@
 .legacy-webos .player-skip-intro-btn.focused,
 .legacy-webos .player-skip-intro-btn:focus,
 .legacy-webos .player-skip-intro:focus-within .player-skip-intro-btn {
-  background: var(--player-focus-background) !important;
-  color: var(--player-text-primary) !important;
-  box-shadow: 0 0 0 4px var(--player-focus-ring);
+  background: rgba(255, 255, 255, 0.98) !important;
+  color: #111111 !important;
+  border-color: #ffffff !important;
+  box-shadow: none !important;
+  transform: scale(1.02);
+}
+
+.legacy-webos .player-skip-intro-btn.is-selected .player-skip-intro-progress-track,
+.legacy-webos .player-skip-intro-btn.focused .player-skip-intro-progress-track,
+.legacy-webos .player-skip-intro-btn:focus .player-skip-intro-progress-track,
+.legacy-webos
+  .player-skip-intro:focus-within
+  .player-skip-intro-btn
+  .player-skip-intro-progress-track {
+  background: rgba(17, 17, 17, 0.14);
+}
+
+.legacy-webos .player-skip-intro-btn.is-selected .player-skip-intro-progress-fill,
+.legacy-webos .player-skip-intro-btn.focused .player-skip-intro-progress-fill,
+.legacy-webos .player-skip-intro-btn:focus .player-skip-intro-progress-fill,
+.legacy-webos
+  .player-skip-intro:focus-within
+  .player-skip-intro-btn
+  .player-skip-intro-progress-fill {
+  background: rgba(17, 17, 17, 0.72);
 }
 
 .legacy-webos .player-next-episode-card {

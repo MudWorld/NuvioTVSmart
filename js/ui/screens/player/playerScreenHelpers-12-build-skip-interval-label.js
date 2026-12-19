@@ -222,16 +222,19 @@ export function buildSkipIntervalLabel(interval = {}, { targetsPostCredits = fal
   const type = String(interval?.type || "")
     .trim()
     .toLowerCase();
+  if (type === "op" || type === "opening" || type === "mixed-op" || type === "intro") {
+    return t("skip_intro", {}, "Skip Intro");
+  }
+  if (type === "ed" || type === "ending" || type === "mixed-ed" || type === "outro" || type === "credits") {
+    return targetsPostCredits ? t("skip_to_post_credits", {}, "Skip to Post-Credits") : t("skip_ending", {}, "Skip Ending");
+  }
+  if (type === "movie-credits") {
+    return targetsPostCredits ? t("skip_to_post_credits", {}, "Skip to Post-Credits") : t("skip_movie_credits", {}, "Skip Credits");
+  }
   if (type === "recap") {
     return t("skip_recap", {}, "Skip Recap");
   }
-  if (type === "movie-credits") {
-    return targetsPostCredits ? t("skip_to_post_credits", {}, "Skip to Post-Credits") : t("skip_movie_credits", {}, "Skip Movie Credits");
-  }
-  if (type === "outro" || type === "ed" || type === "mixed-ed") {
-    return targetsPostCredits ? t("skip_to_post_credits", {}, "Skip to Post-Credits") : t("skip_outro", {}, "Skip Outro");
-  }
-  return t("skip_intro", {}, "Skip Intro");
+  return t("skip_generic", {}, "Skip");
 }
 
 export function getSkipIntervalKey(interval = null) {

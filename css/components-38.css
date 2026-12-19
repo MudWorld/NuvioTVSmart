@@ -1,31 +1,34 @@
 .player-skip-intro-btn {
-  min-height: 0;
+  height: min(3.96vw, 76px);
+  min-height: min(3.96vw, 76px);
   min-width: 0;
   padding: 0;
-  border: none;
-  border-radius: min(1.25vw, 24px);
-  background: rgba(30, 30, 30, 0.85);
-  color: #fff;
+  border: min(0.105vw, 2px) solid rgba(255, 255, 255, 0.22);
+  border-radius: min(1.05vw, 20px);
+  background: rgba(28, 28, 32, 0.85);
+  color: #ffffff;
   box-shadow: none;
   position: relative;
   overflow: hidden;
   display: inline-flex;
   flex-direction: column;
   align-items: stretch;
-  justify-content: flex-start;
+  justify-content: center;
+  transform: scale(1);
+  transform-origin: center center;
 }
 
 .player-skip-intro-content {
   display: inline-flex;
   align-items: center;
-  gap: min(0.83vw, 16px);
-  padding: min(1.25vw, 24px) min(1.875vw, 36px);
+  gap: min(0.834vw, 16px);
+  padding: 0 min(1.46vw, 28px);
   min-width: 0;
 }
 
 .player-skip-intro-icon {
-  width: min(2.08vw, 40px);
-  height: min(2.08vw, 40px);
+  width: min(1.67vw, 32px);
+  height: min(1.67vw, 32px);
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
@@ -40,17 +43,19 @@
 }
 
 .player-skip-intro-label {
-  font-size: min(1.46vw, 28px); /* ATV 14sp -> 28px */
-  font-weight: 500;
+  font-size: min(1.36vw, 26px); /* ATV 13sp -> 26px */
+  font-weight: 600;
   line-height: 1;
 }
 
 .player-skip-intro-progress {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: min(0.834vw, 16px);
+  right: min(0.834vw, 16px);
   bottom: 0;
-  height: min(0.208vw, 4px);
+  height: min(0.21vw, 4px);
+  border-radius: 2px;
+  overflow: hidden;
   opacity: var(--skip-intro-progress-visible, 1);
   pointer-events: none;
 }
@@ -62,14 +67,14 @@
 }
 
 .player-skip-intro-progress-track {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .player-skip-intro-progress-fill {
   width: 100%;
-  transform: scaleX(0);
+  transform: scaleX(1);
   transform-origin: left center;
-  background: rgba(30, 30, 30, 0.85);
+  background: rgba(255, 255, 255, 0.78);
   will-change: transform;
 }
 

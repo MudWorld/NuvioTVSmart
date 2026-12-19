@@ -57,6 +57,7 @@ export function createPlayerScreenMethods09() {
         );
         const label = buildSkipIntervalLabel(activeInterval, { targetsPostCredits });
         const progress = clamp(this.skipIntroCountdownProgress, 0, 1);
+        const remainingFraction = clamp(1 - progress, 0, 1);
         const progressVisible = !this.controlsVisible && !this.skipIntroAutoHidden && !this.skipIntervalDismissed;
         button.innerHTML = `
             <button class="player-skip-intro-btn focusable" type="button" tabindex="-1" data-player-pointer-action="skipIntro" style="--skip-intro-progress-visible:${progressVisible ? 1 : 0};">
@@ -70,7 +71,7 @@ export function createPlayerScreenMethods09() {
               </span>
               <span class="player-skip-intro-progress" aria-hidden="true">
                 <span class="player-skip-intro-progress-track"></span>
-                <span class="player-skip-intro-progress-fill" style="transform:scaleX(${progress.toFixed(4)})"></span>
+                <span class="player-skip-intro-progress-fill" style="transform:scaleX(${remainingFraction.toFixed(4)})"></span>
               </span>
             </button>
           `;
@@ -252,7 +253,7 @@ export function createPlayerScreenMethods09() {
             fileIdx: stream.fileIdx ?? null,
             engineFs: stream.engineFs || stream.raw?.engineFs || null,
             nzbUrl: stream.nzbUrl || stream.raw?.nzbUrl || null,
-            servers: Array.isArray(stream.servers) ? stream.servers : (Array.isArray(stream.raw?.servers) ? stream.raw.servers : []),
+            servers: Array.isArray(stream.servers) ? stream.servers : Array.isArray(stream.raw?.servers) ? stream.raw.servers : [],
             builtInUsenet: Boolean(stream.builtInUsenet || stream.raw?.builtInUsenet || stream.nzbUrl || stream.raw?.nzbUrl),
             tizenP2p: stream.tizenP2p || stream.raw?.tizenP2p || null,
             externalUrl: stream.externalUrl || null,
